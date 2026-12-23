@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PS4Trainer2</title>
+  <style>
+    :root { --bg:#050b16; --panel:#0b172a; --line:#1e3a5f; --txt:#e2f1ff; --accent:#22d3ee; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--txt); font-family:system-ui,sans-serif; padding:18px; }
+    .wrap { max-width:1240px; margin:0 auto; }
+    h1 { margin:0 0 14px; text-align:center; letter-spacing:1px; color:var(--accent); }
+    .big-actions { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:14px; }
+    .big-btn { padding:20px 14px; border-radius:12px; border:1px solid #38bdf8; background:#0d2542; color:#fff; font-size:18px; font-weight:800; cursor:pointer; }
+    .big-btn.jb { border-color:#22c55e; background:#0b2e1e; }
+    .big-btn.wk { border-color:#c084fc; background:#24113d; }
+    .big-btn.rte { border-color:#f59e0b; background:#332106; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    input, select, button { padding:9px 12px; border-radius:8px; border:1px solid #334155; background:#061020; color:#fff; }
+    button { cursor:pointer; font-weight:600; }
+    .stats { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:14px; }
+    .stat { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; }
+    .stat .n { font-size:22px; font-weight:800; color:var(--accent); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; background:#13315c; margin-right:6px; }
+    pre { background:#040913; padding:10px; border-radius:8px; color:#86efac; max-height:180px; overflow:auto; white-space:pre-wrap; }
+    @media (max-width:800px) { .big-actions, .stats { grid-template-columns:1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>PS4 TRAINER 2</h1>
+
+    <!-- 3 butang besar berasingan sebelum detect -->
+    <div class="big-actions">
+      <button class="big-btn jb" onclick="openPage('./jb/psfree-lapse.html')">JB (PSFree + Lapse)</button>
+      <button class="big-btn wk" onclick="openPage('./jb/webkitty.html')">WebKitty</button>
+      <button class="big-btn rte" onclick="openPage('./webrte.html')">WebRTE</button>
+    </div>
+
+    <!-- Bar WebRTE Payload & IP -->
+    <div class="panel row">
+      <label>IP PS4: <input id="ps4Ip" value="192.168.1.18" size="15" /></label>
+      <label>Port: <input id="ps4Port" value="9090" size="6" /></label>
+      <button onclick="setFw('505')">FW 5.05</button>
+      <button onclick="setFw('672')">FW 6.72</button>
+      <button onclick="setFw('702')">FW 7.02</button>
+      <button onclick="setFw('755')">FW 7.55</button>
+      <button onclick="setFw('900')">FW 9.00</button>
+      <button onclick="setFw('1100')">FW 11.00</button>
+      <button onclick="overrideReady()">Set JB/WebRTE Siap</button>
+      <span id="statusBadge" class="badge">Siap (Tiada Lock)</span>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat"><div>Total Titles</div><div class="n" id="stTitles">0</div></div>
+      <div class="stat"><div>JSON</div><div class="n" id="stJson">0</div></div>
+      <div class="stat"><div>SHN</div><div class="n" id="stShn">0</div></div>
+      <div class="stat"><div>MC4</div><div class="n" id="stMc4">0</div></div>
+      <div class="stat"><div>Mods</div><div class="n" id="stMods">0</div></div>
+    </div>
+
+    <!-- Carian & Auto-Load CUSA (abaikan versi) -->
+    <div class="panel row">
+      <input id="searchInput" placeholder="Cari nama game atau CUSA (cth: CUSA18210)..." style="flex:1;min-width:220px" />
+      <select id="formatFilter">
+        <option value="ALL">Semua Format (JSON / SHN / MC4)</option>
+        <option value="JSON">JSON</option>
+        <option value="SHN">SHN</option>
+        <option value="MC4">MC4</option>
+      </select>
+      <button onclick="autoLoadCusa('CUSA18210')">Test Auto-Load CUSA18210</button>
+    </div>
+
+    <div class="grid" id="cards"></div>
+
+    <div class="panel">
+      <strong>Console</strong>
+      <pre id="consoleLog"></pre>
+    </div>
+  </div>
+
+  <script>
+    let selectedFw = '900';
+    let catalog = [];
+    let activeCusa = '';
+
+    const log = (m) => {
+      const el = document.getElementById('consoleLog');
+      el.textContent += `[${new Date().toLocaleTimeString()}] ${m}\n`;
+      el.scrollTop = el.scrollHeight;
+    };
+
+    function openPage(url) {
+      window.open(url, '_blank', 'noopener');
+      log(`Buka halaman: ${url}`);
+    }
+
+    function setFw(fw) {
+      selectedFw = fw;
+      log(`Payload FW dipilih: ${fw}`);
+    }
+
+    function overrideReady() {
+      localStorage.setItem('ps4trainer2_jb_ready', '1');
+      localStorage.setItem('ps4trainer2_webrte_ready', '1');
+      document.getElementById('statusBadge').textContent = 'Override Aktif';
+      log('Status JB & WebRTE di-set siap secara manual.');
+    }
+
+    // Auto-load semua entri dengan CUSA yang sama (abaikan version/patch)
+    function autoLoadCusa(cusa) {
+      activeCusa = String(cusa || '').toUpperCase().trim();
+      render();
+      if (activeCusa) log(`Auto-load semua versi untuk ${activeCusa}.`);
+    }
+
+    function render() {
+      const q = document.getElementById('searchInput').value.toUpperCase().trim();
+      const fmt = document.getElementById('formatFilter').value;
+
+      const filtered = catalog.filter((item) => {
+        const cusa = String(item.cusa || '').toUpperCase();
+        const matchCusa = !activeCusa || cusa === activeCusa;
+        const matchFmt = fmt === 'ALL' || String(item.format || '').toUpperCase() === fmt;
+        const matchQ = !q || `${item.title} ${cusa}`.toUpperCase().includes(q);
+        return matchCusa && matchFmt && matchQ;
+      });
+
+      const grid = document.getElementById('cards');
+      grid.innerHTML = filtered.map((item) => `
+        <div class="card">
+          <div><span class="badge">${item.cusa}</span><span class="badge">${item.format}</span><span class="badge">${item.version || 'ALL'}</span></div>
+          <h3 style="margin:8px 0 4px">${item.title}</h3>
+          <div style="font-size:13px;opacity:.85">${(item.mods || []).length} Mods</div>
+          <button style="margin-top:8px" onclick="injectCheat('${item.cusa}','${item.title}')">Inject (Tanpa Lock)</button>
+        </div>
+      `).join('') || '<div class="card">Tiada entri sepadan.</div>';
+
+      document.getElementById('stTitles').textContent = new Set(catalog.map(x => x.cusa)).size;
+      document.getElementById('stJson').textContent = catalog.filter(x => x.format === 'JSON').length;
+      document.getElementById('stShn').textContent = catalog.filter(x => x.format === 'SHN').length;
+      document.getElementById('stMc4').textContent = catalog.filter(x => x.format === 'MC4').length;
+      document.getElementById('stMods').textContent = catalog.reduce((a, b) => a + (b.mods ? b.mods.length : 0), 0);
+    }
+
+    async function injectCheat(cusa, title) {
+      const ip = document.getElementById('ps4Ip').value.trim();
+      log(`Cuba inject "${title}" (${cusa}) ke ${ip}:771 (FW ${selectedFw})...`);
+      try {
+        await fetch(`http://${ip}:771/status`, { mode: 'no-cors' });
+        log(`Permintaan dihantar ke ${ip}:771.`);
+      } catch (e) {
+        log(`Gagal sambung ${ip}:771 dari browser: ${e.message}`);
+      }
+    }
+
+    async function init() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      try {
+        const res = await fetch('./cheats-local/sample_cheats.json');
+        catalog = await res.json();
+        log(`Katalog dimuatkan: ${catalog.length} rekod.`);
+      } catch (e) {
+        log(`Gagal muat katalog: ${e.message}`);
+      }
+      render();
+    }
+
+    document.getElementById('searchInput').addEventListener('input', () => { activeCusa = ''; render(); });
+    document.getElementById('formatFilter').addEventListener('change', render);
+    init();
+  </script>
+</body>
+</html>

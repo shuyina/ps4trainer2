@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PSFree + Lapse — PS4Trainer2</title>
+  <style>
+    body { margin:0; background:#050d1a; color:#e6f6ff; font-family:system-ui,sans-serif; padding:24px; }
+    .card { max-width:760px; margin:0 auto; background:#0b1b33; border:1px solid #1e4b7a; border-radius:12px; padding:24px; }
+    h1 { margin-top:0; color:#38bdf8; }
+    .row { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0; }
+    button, a.btn { padding:14px 20px; border-radius:8px; border:0; font-weight:700; cursor:pointer; text-decoration:none; font-size:15px; }
+    .primary { background:#22c55e; color:#04130a; }
+    .secondary { background:#0284c7; color:#fff; }
+    .ghost { background:#1e293b; color:#e2e8f0; }
+    pre { background:#040a14; padding:14px; border-radius:8px; color:#93c5fd; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>PSFree + Lapse (Cached JB Page)</h1>
+    <p>Halaman ini di-cache oleh Service Worker. Jika kamu jalankan exploit luar di tab lain, tekan <strong>Tandakan JB Selesai</strong> sebelum kembali.</p>
+    <div class="row">
+      <button class="primary" onclick="markJbDone()">Tandakan JB Selesai</button>
+      <a class="btn secondary" href="https://kmeps4.github.io/PSFree/index.html" target="_blank" rel="noopener">Buka kmeps4 PSFree</a>
+      <a class="btn ghost" href="../index.html">Kembali ke Trainer</a>
+    </div>
+    <pre id="log">Status: Menunggu tindakan...</pre>
+  </div>
+  <script>
+    function log(msg) {
+      document.getElementById('log').textContent = msg;
+    }
+    function markJbDone() {
+      localStorage.setItem('ps4trainer2_jb_ready', '1');
+      log('Status: JB ditandakan SIAP (localStorage). Boleh buka WebRTE.');
+    }
+    if (localStorage.getItem('ps4trainer2_jb_ready') === '1') {
+      log('Status: JB sudah ditandakan SIAP sebelum ini.');
+    }
+  </script>
+</body>
+</html>

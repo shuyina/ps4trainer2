@@ -1,0 +1,5 @@
+[
+  { "cusa": "CUSA18210", "title": "HITMAN 3", "version": "v01.08", "format": "JSON", "mods": ["No Reload"] },
+  { "cusa": "CUSA18210", "title": "HITMAN 3", "version": "v01.00", "format": "SHN", "mods": ["God Mode", "Infinite Ammo"] },
+  { "cusa": "CUSA18210", "title": "HITMAN 3", "version": "v01.12", "format": "MC4", "mods": ["Stealth"] }
+]
