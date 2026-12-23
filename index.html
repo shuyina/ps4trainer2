@@ -10,15 +10,17 @@
     body { margin:0; background:var(--bg); color:var(--txt); font-family:system-ui,sans-serif; padding:18px; }
     .wrap { max-width:1240px; margin:0 auto; }
     h1 { margin:0 0 14px; text-align:center; letter-spacing:1px; color:var(--accent); }
-    .big-actions { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:14px; }
-    .big-btn { padding:20px 14px; border-radius:12px; border:1px solid #38bdf8; background:#0d2542; color:#fff; font-size:18px; font-weight:800; cursor:pointer; }
+    .big-actions { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:14px; }
+    .big-btn { padding:18px 12px; border-radius:12px; border:1px solid #38bdf8; background:#0d2542; color:#fff; font-size:16px; font-weight:800; cursor:pointer; }
     .big-btn.jb { border-color:#22c55e; background:#0b2e1e; }
+    .big-btn.usb { border-color:#38bdf8; background:#0a2942; }
     .big-btn.wk { border-color:#c084fc; background:#24113d; }
     .big-btn.rte { border-color:#f59e0b; background:#332106; }
     .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
     .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
     input, select, button { padding:9px 12px; border-radius:8px; border:1px solid #334155; background:#061020; color:#fff; }
     button { cursor:pointer; font-weight:600; }
+    button.active-fw { border-color:#22c55e; background:#0b2e1e; color:#86efac; }
     .stats { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:14px; }
     .stat { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; }
     .stat .n { font-size:22px; font-weight:800; color:var(--accent); }
@@ -26,35 +28,35 @@
     .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; }
     .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; background:#13315c; margin-right:6px; }
     pre { background:#040913; padding:10px; border-radius:8px; color:#86efac; max-height:180px; overflow:auto; white-space:pre-wrap; }
-    @media (max-width:800px) { .big-actions, .stats { grid-template-columns:1fr 1fr; } }
+    @media (max-width:960px) { .big-actions { grid-template-columns:1fr 1fr; } }
+    @media (max-width:800px) { .stats { grid-template-columns:1fr 1fr; } }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>PS4 TRAINER 2</h1>
 
-    <!-- 3 butang besar berasingan sebelum detect -->
     <div class="big-actions">
-      <button class="big-btn jb" onclick="openPage('./jb/psfree-lapse.html')">JB (PSFree + Lapse)</button>
+      <button class="big-btn jb" onclick="openPsfree()">JB (PSFree + Lapse)</button>
+      <button class="big-btn usb" onclick="triggerJbUsb900()">JB (USB 9.00)</button>
       <button class="big-btn wk" onclick="openPage('./jb/webkitty.html')">WebKitty</button>
       <button class="big-btn rte" onclick="openPage('./webrte.html')">WebRTE</button>
     </div>
 
-    <!-- Bar WebRTE Payload & IP -->
     <div class="panel row">
       <label>IP PS4: <input id="ps4Ip" value="192.168.1.18" size="15" /></label>
       <label>Port: <input id="ps4Port" value="9090" size="6" /></label>
-      <button onclick="setFw('505')">FW 5.05</button>
-      <button onclick="setFw('672')">FW 6.72</button>
-      <button onclick="setFw('702')">FW 7.02</button>
-      <button onclick="setFw('755')">FW 7.55</button>
-      <button onclick="setFw('900')">FW 9.00</button>
-      <button onclick="setFw('1100')">FW 11.00</button>
+      <button id="fw-505" onclick="setFw('505')">FW 5.05</button>
+      <button id="fw-672" onclick="setFw('672')">FW 6.72</button>
+      <button id="fw-702" onclick="setFw('702')">FW 7.02</button>
+      <button id="fw-755" onclick="setFw('755')">FW 7.55</button>
+      <button id="fw-900" class="active-fw" onclick="setFw('900')">FW 9.00</button>
+      <button id="fw-1100" onclick="setFw('1100')">FW 11.00</button>
+      <button onclick="sendPayloadByFw(selectedFw)">Hantar Payload</button>
       <button onclick="overrideReady()">Set JB/WebRTE Siap</button>
-      <span id="statusBadge" class="badge">Siap (Tiada Lock)</span>
+      <span id="statusBadge" class="badge">Siap (FW 9.00 • Tiada Lock)</span>
     </div>
 
-    <!-- Stats -->
     <div class="stats">
       <div class="stat"><div>Total Titles</div><div class="n" id="stTitles">0</div></div>
       <div class="stat"><div>JSON</div><div class="n" id="stJson">0</div></div>
@@ -63,7 +65,6 @@
       <div class="stat"><div>Mods</div><div class="n" id="stMods">0</div></div>
     </div>
 
-    <!-- Carian & Auto-Load CUSA (abaikan versi) -->
     <div class="panel row">
       <input id="searchInput" placeholder="Cari nama game atau CUSA (cth: CUSA18210)..." style="flex:1;min-width:220px" />
       <select id="formatFilter">
@@ -84,6 +85,10 @@
   </div>
 
   <script>
+    const PSFREE_URL = 'https://kmeps4.github.io/PSFree/';
+    const PAYLOAD_900_PATH = './payloads/WebRTE_900.bin';
+    const VALID_FWS = ['505', '672', '702', '755', '900', '1100'];
+
     let selectedFw = '900';
     let catalog = [];
     let activeCusa = '';
@@ -94,24 +99,103 @@
       el.scrollTop = el.scrollHeight;
     };
 
+    function formatFwLabel(fw) {
+      return `${fw.slice(0, -2)}.${fw.slice(-2)}`;
+    }
+
+    function getTargetEndpoint() {
+      const ip = document.getElementById('ps4Ip').value.trim();
+      const portRaw = document.getElementById('ps4Port').value.trim();
+      const port = Number(portRaw);
+      if (!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(ip)) {
+        throw new Error(`IP PS4 tidak sah: "${ip}"`);
+      }
+      if (!Number.isInteger(port) || port < 1 || port > 65535) {
+        throw new Error(`Port tidak sah: "${portRaw}"`);
+      }
+      return { ip, port };
+    }
+
     function openPage(url) {
       window.open(url, '_blank', 'noopener');
       log(`Buka halaman: ${url}`);
     }
 
-    function setFw(fw) {
-      selectedFw = fw;
-      log(`Payload FW dipilih: ${fw}`);
+    function openPsfree() {
+      localStorage.setItem('ps4trainer2_jb_ready', '1');
+      localStorage.setItem('ps4trainer2_jb_source', 'psfree_kmeps4');
+      document.getElementById('statusBadge').textContent = 'JB PSFree Dibuka (Tiada Lock)';
+      window.open(PSFREE_URL, '_blank', 'noopener');
+      log(`Buka PSFree: ${PSFREE_URL}`);
+    }
+
+    async function triggerJbUsb900() {
+      setFw('900', { silentBadge: true });
+      localStorage.setItem('ps4trainer2_jb_ready', '1');
+      localStorage.setItem('ps4trainer2_jb_source', 'usb_900');
+      document.getElementById('statusBadge').textContent = 'JB (USB 9.00) Aktif';
+      log(`JB (USB): guna fail ${PAYLOAD_900_PATH} untuk FW 9.00.`);
+
+      const sent = await sendPayloadByFw('900');
+      if (!sent) {
+        const a = document.createElement('a');
+        a.href = PAYLOAD_900_PATH;
+        a.download = 'WebRTE_900.bin';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        log('Fallback USB 9.00: muat turun WebRTE_900.bin dicetuskan.');
+      }
+    }
+
+    function setFw(fw, opts = {}) {
+      const normalized = VALID_FWS.includes(String(fw)) ? String(fw) : '900';
+      selectedFw = normalized;
+      localStorage.setItem('ps4trainer2_fw', normalized);
+      document.querySelectorAll('[id^="fw-"]').forEach((btn) => btn.classList.remove('active-fw'));
+      const activeBtn = document.getElementById(`fw-${normalized}`);
+      if (activeBtn) activeBtn.classList.add('active-fw');
+      if (!opts.silentBadge) {
+        document.getElementById('statusBadge').textContent = `Siap (FW ${formatFwLabel(normalized)} • Tiada Lock)`;
+      }
+      log(`Payload FW dipilih: ${normalized} (./payloads/WebRTE_${normalized}.bin)`);
+    }
+
+    async function sendPayloadByFw(fw) {
+      const binPath = `./payloads/WebRTE_${fw}.bin`;
+      try {
+        const { ip, port } = getTargetEndpoint();
+        const res = await fetch(binPath);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = await res.arrayBuffer();
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 4000);
+        try {
+          await fetch(`http://${ip}:${port}/`, {
+            method: 'POST',
+            body: buf,
+            mode: 'no-cors',
+            signal: ctrl.signal
+          });
+        } finally {
+          clearTimeout(timer);
+        }
+        localStorage.setItem('ps4trainer2_webrte_ready', '1');
+        log(`Payload ${binPath} (${buf.byteLength} bytes) dihantar ke ${ip}:${port} (no-cors: semak notif PS4).`);
+        return true;
+      } catch (e) {
+        log(`Gagal hantar ${binPath}: ${e.message}`);
+        return false;
+      }
     }
 
     function overrideReady() {
       localStorage.setItem('ps4trainer2_jb_ready', '1');
       localStorage.setItem('ps4trainer2_webrte_ready', '1');
-      document.getElementById('statusBadge').textContent = 'Override Aktif';
+      document.getElementById('statusBadge').textContent = `Override Aktif (FW ${formatFwLabel(selectedFw)})`;
       log('Status JB & WebRTE di-set siap secara manual.');
     }
 
-    // Auto-load semua entri dengan CUSA yang sama (abaikan version/patch)
     function autoLoadCusa(cusa) {
       activeCusa = String(cusa || '').toUpperCase().trim();
       render();
@@ -148,19 +232,24 @@
     }
 
     async function injectCheat(cusa, title) {
-      const ip = document.getElementById('ps4Ip').value.trim();
-      log(`Cuba inject "${title}" (${cusa}) ke ${ip}:771 (FW ${selectedFw})...`);
       try {
+        const { ip } = getTargetEndpoint();
+        log(`Cuba inject "${title}" (${cusa}) ke ${ip}:771 (FW ${selectedFw})...`);
         await fetch(`http://${ip}:771/status`, { mode: 'no-cors' });
         log(`Permintaan dihantar ke ${ip}:771.`);
       } catch (e) {
-        log(`Gagal sambung ${ip}:771 dari browser: ${e.message}`);
+        log(`Gagal sambung ke ${cusa}: ${e.message}`);
       }
     }
 
     async function init() {
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      const savedFw = localStorage.getItem('ps4trainer2_fw') || '900';
+      setFw(savedFw);
+      if (localStorage.getItem('ps4trainer2_jb_ready') === '1' && localStorage.getItem('ps4trainer2_webrte_ready') === '1') {
+        document.getElementById('statusBadge').textContent = `Override Aktif (FW ${formatFwLabel(selectedFw)})`;
       }
       try {
         const res = await fetch('./cheats-local/sample_cheats.json');

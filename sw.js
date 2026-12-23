@@ -1,24 +1,28 @@
-const CACHE_NAME = 'ps4trainer2-v1';
+const CACHE_NAME = 'ps4trainer2-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
   './webrte.html',
   './jb/psfree-lapse.html',
   './jb/webkitty.html',
-  './cheats-local/sample_cheats.json'
+  './cheats-local/sample_cheats.json',
+  './payloads/WebRTE_900.bin'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(CORE_ASSETS);
-      // Cuba cache payload jika wujud (tidak gagalkan install jika belum ada .bin)
+      for (const asset of CORE_ASSETS) {
+        try {
+          const res = await fetch(asset);
+          if (res.ok) await cache.put(asset, res);
+        } catch (_) {}
+      }
       for (const p of [
         './payloads/WebRTE_505.bin',
         './payloads/WebRTE_672.bin',
         './payloads/WebRTE_702.bin',
         './payloads/WebRTE_755.bin',
-        './payloads/WebRTE_900.bin',
         './payloads/WebRTE_1100.bin'
       ]) {
         try {

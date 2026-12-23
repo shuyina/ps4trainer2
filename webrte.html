@@ -23,7 +23,7 @@
       <label>IP PS4: <input id="ip" value="192.168.1.18" /></label>
       <label>Port: <input id="port" value="9090" size="6" /></label>
       <label>FW:
-        <select id="fw">
+        <select id="fw" onchange="saveFw()">
           <option value="505">5.05</option>
           <option value="672">6.72</option>
           <option value="702">7.02</option>
@@ -42,12 +42,25 @@
   </div>
   <script>
     const logEl = document.getElementById('log');
+    const fwSelect = document.getElementById('fw');
     const log = (m) => { logEl.textContent += `[${new Date().toLocaleTimeString()}] ${m}\n`; };
+
+    function saveFw() {
+      localStorage.setItem('ps4trainer2_fw', fwSelect.value);
+      log(`FW disimpan: ${fwSelect.value}`);
+    }
+
+    (function initFw() {
+      const saved = localStorage.getItem('ps4trainer2_fw');
+      if (saved && [...fwSelect.options].some(o => o.value === saved)) {
+        fwSelect.value = saved;
+      }
+    })();
 
     async function sendWebRte() {
       const ip = document.getElementById('ip').value.trim();
       const port = document.getElementById('port').value.trim();
-      const fw = document.getElementById('fw').value;
+      const fw = fwSelect.value;
       const binPath = `./payloads/WebRTE_${fw}.bin`;
       try {
         const res = await fetch(binPath);
@@ -55,7 +68,7 @@
         const buf = await res.arrayBuffer();
         await fetch(`http://${ip}:${port}/`, { method: 'POST', body: buf, mode: 'no-cors' });
         localStorage.setItem('ps4trainer2_webrte_ready', '1');
-        log(`Dihantar ${binPath} (${buf.byteLength} bytes) ke ${ip}:${port}.`);
+        log(`Dihantar ${binPath} (${buf.byteLength} bytes) ke ${ip}:${port} (no-cors: semak notif PS4).`);
       } catch (err) {
         log(`Ralat hantar: ${err.message}`);
         log(`Tip: Jika HTTPS GitHub Pages disekat mixed content, hantar ${binPath} guna sender LAN ke ${ip}:${port}.`);
@@ -69,7 +82,7 @@
       try {
         await fetch(`http://${ip}:771/`, { mode: 'no-cors', signal: ctrl.signal });
         localStorage.setItem('ps4trainer2_webrte_ready', '1');
-        log(`Port 771 di ${ip} memberi respons.`);
+        log(`Port 771 di ${ip} memberi respons jaringan (no-cors).`);
       } catch (_) {
         log(`Port 771 di ${ip} tidak dapat disahkan dari browser (boleh override manual di Trainer).`);
       } finally {
