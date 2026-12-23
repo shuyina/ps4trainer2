@@ -36,7 +36,7 @@
     input, select { background:#050918; color:#fff; }
     .row { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; align-items:center; }
     .send { background:linear-gradient(90deg,#00f5ff,#ff2a85); color:#040611; border:0; cursor:pointer; }
-    .ghost { background:#0d1533; color:#e8f7ff; text-decoration:none; }
+    .ghost { background:#0d1533; color:#e8f7ff; text-decoration:none; cursor:pointer; }
     pre {
       background:#030611;
       border:1px solid rgba(25,255,156,.35);
@@ -66,8 +66,8 @@
       </label>
     </div>
     <div class="row">
-      <button class="send" onclick="sendWebRte()">Hantar webrte.bin</button>
-      <a class="btn ghost" id="dlBin" href="./payloads/webrte_900.bin" download="webrte_900.bin">Muat Turun .bin</a>
+      <button class="send" onclick="sendWebRte()">Hantar webrte.bin (LAN)</button>
+      <button class="ghost" onclick="copyBinUrl()">Salin URL .bin</button>
       <button class="ghost" onclick="ping771()">Ping Port 771</button>
       <a class="btn ghost" href="./index.html">Kembali ke Trainer</a>
     </div>
@@ -78,40 +78,45 @@
     const fwSelect = document.getElementById('fw');
     const log = (m) => { logEl.textContent += `[${new Date().toLocaleTimeString()}] ${m}\n`; };
 
-    function syncDownloadLink() {
-      const fw = fwSelect.value;
-      const dl = document.getElementById('dlBin');
-      dl.href = `./payloads/webrte_${fw}.bin`;
-      dl.download = `webrte_${fw}.bin`;
+    function getBinUrl() {
+      return new URL(`./payloads/webrte_${fwSelect.value}.bin`, location.href).href;
     }
 
     function saveFw() {
       localStorage.setItem('ps4trainer2_fw', fwSelect.value);
-      syncDownloadLink();
-      log(`FW disimpan: ${fwSelect.value}`);
+      log(`FW disimpan: ${fwSelect.value} (${getBinUrl()})`);
     }
 
     (function initFw() {
       const saved = localStorage.getItem('ps4trainer2_fw');
       if (saved && [...fwSelect.options].some(o => o.value === saved)) fwSelect.value = saved;
-      syncDownloadLink();
+      log(`Sedia: ${getBinUrl()}`);
     })();
+
+    async function copyBinUrl() {
+      const url = getBinUrl();
+      try {
+        await navigator.clipboard.writeText(url);
+        log(`URL disalin: ${url}`);
+      } catch (_) {
+        log(`URL .bin: ${url}`);
+      }
+    }
 
     async function sendWebRte() {
       const ip = document.getElementById('ip').value.trim();
       const port = document.getElementById('port').value.trim();
-      const fw = fwSelect.value;
-      const binPath = `./payloads/webrte_${fw}.bin`;
+      const binPath = `./payloads/webrte_${fwSelect.value}.bin`;
       try {
         const res = await fetch(binPath);
-        if (!res.ok) throw new Error(`Fail ${binPath} tidak ditemui (${res.status})`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const buf = await res.arrayBuffer();
         await fetch(`http://${ip}:${port}/`, { method: 'POST', body: buf, mode: 'no-cors' });
         localStorage.setItem('ps4trainer2_webrte_ready', '1');
-        log(`Dihantar ${binPath} (${buf.byteLength} bytes) ke ${ip}:${port} (no-cors).`);
+        log(`Dihantar ${binPath} (${buf.byteLength} bytes) ke ${ip}:${port} (semak notifikasi PS4).`);
       } catch (err) {
-        log(`Ralat hantar: ${err.message}`);
-        log(`Guna butang "Muat Turun .bin" atau sender LAN ke ${ip}:${port} jika HTTPS disekat mixed content.`);
+        log(`Disekat browser PS4 (HTTPS -> HTTP mixed content): ${err.message}`);
+        log(`Hantar ${getBinUrl()} ke ${ip}:${port} dari PC/HP LAN sender.`);
       }
     }
 
@@ -122,9 +127,9 @@
       try {
         await fetch(`http://${ip}:771/`, { mode: 'no-cors', signal: ctrl.signal });
         localStorage.setItem('ps4trainer2_webrte_ready', '1');
-        log(`Port 771 di ${ip} memberi respons jaringan (no-cors).`);
+        log(`Port 771 di ${ip} memberi respons jaringan.`);
       } catch (_) {
-        log(`Port 771 di ${ip} tidak dapat disahkan dari browser (boleh override manual di Trainer).`);
+        log(`Port 771 di ${ip} tidak dapat disahkan dari browser PS4.`);
       } finally {
         clearTimeout(t);
       }

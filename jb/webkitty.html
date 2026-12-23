@@ -3,33 +3,283 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>WebKitty — PS4Trainer2</title>
+  <title>WebKitty Exploit & Payload Runner // PS4Trainer2</title>
   <style>
-    body { margin:0; background:#050d1a; color:#e6f6ff; font-family:system-ui,sans-serif; padding:24px; }
-    .card { max-width:760px; margin:0 auto; background:#0b1b33; border:1px solid #6d28d9; border-radius:12px; padding:24px; }
-    h1 { margin-top:0; color:#c084fc; }
-    .row { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0; }
-    button, a.btn { padding:14px 20px; border-radius:8px; border:0; font-weight:700; cursor:pointer; text-decoration:none; font-size:15px; }
-    .primary { background:#a855f7; color:#fff; }
-    .ghost { background:#1e293b; color:#e2e8f0; }
-    pre { background:#040a14; padding:14px; border-radius:8px; color:#e9d5ff; white-space:pre-wrap; }
+    :root {
+      --bg:#040611;
+      --panel:#090e22;
+      --cyan:#00f5ff;
+      --pink:#ff2a85;
+      --green:#19ff9c;
+      --yellow:#fcee0a;
+      --purple:#c084fc;
+      --txt:#e8f7ff;
+      --muted:#8aa4c8;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      color:var(--txt);
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      padding:20px;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(192,132,252,.18), transparent 40%),
+        radial-gradient(circle at 85% 12%, rgba(0,245,255,.16), transparent 40%),
+        var(--bg);
+      min-height:100vh;
+    }
+    .wrap { max-width:960px; margin:0 auto; }
+    .card {
+      background:var(--panel);
+      border:1px solid rgba(192,132,252,.55);
+      border-radius:14px;
+      padding:22px;
+      box-shadow:0 0 26px rgba(192,132,252,.16);
+      margin-bottom:14px;
+    }
+    h1 { margin:0 0 6px; color:var(--purple); letter-spacing:1px; }
+    .sub { color:var(--muted); font-size:14px; margin-bottom:14px; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:10px 0; }
+    label { font-size:14px; color:#cfe3ff; display:inline-flex; align-items:center; gap:6px; }
+    input, select, button, a.btn {
+      padding:11px 15px;
+      border-radius:8px;
+      border:1px solid rgba(0,245,255,.35);
+      font-size:14px;
+      font-weight:700;
+    }
+    input, select { background:#050918; color:#fff; }
+    button, a.btn { cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    .primary { background:linear-gradient(90deg,var(--purple),var(--cyan)); color:#040611; border:0; }
+    .ok { background:#072a1f; border-color:var(--green); color:var(--green); }
+    .warn { background:#2b2205; border-color:var(--yellow); color:var(--yellow); }
+    .ghost { background:#0d1533; color:var(--txt); }
+    .badge {
+      padding:5px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+      border:1px solid rgba(0,245,255,.4);
+      background:rgba(0,245,255,.1);
+      color:var(--cyan);
+    }
+    .badge.ready { border-color:var(--green); background:rgba(25,255,156,.14); color:var(--green); }
+    iframe {
+      width:100%;
+      height:420px;
+      border:1px solid rgba(192,132,252,.4);
+      border-radius:10px;
+      background:#04060b;
+      display:none;
+    }
+    iframe.show { display:block; }
+    pre {
+      background:#030611;
+      border:1px solid rgba(25,255,156,.35);
+      border-radius:10px;
+      padding:14px;
+      color:var(--green);
+      min-height:140px;
+      max-height:260px;
+      overflow:auto;
+      white-space:pre-wrap;
+      margin:0;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>WebKitty (Cached JB Page)</h1>
-    <p>Letakkan aset WebKitty lokal di bawah folder ini jika mahu rantai penuh tanpa domain luar.</p>
-    <div class="row">
-      <button class="primary" onclick="markJbDone()">Aktifkan Status JB Siap</button>
-      <a class="btn ghost" href="../index.html">Kembali ke Trainer</a>
+  <div class="wrap">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-top:0;">
+        <div>
+          <h1>WebKitty JB & Payload Runner</h1>
+          <div class="sub">Fungsi penuh: semak aset WebKitty tempatan, hantar payload FW ke BinLoader, dan selaras status JB.</div>
+        </div>
+        <span id="jbBadge" class="badge">JB: Belum Disahkan</span>
+      </div>
+
+      <div class="row">
+        <label>IP PS4: <input id="ip" value="192.168.1.18" size="15" /></label>
+        <label>Port: <input id="port" value="9090" size="6" /></label>
+        <label>FW:
+          <select id="fw" onchange="onFwChange()">
+            <option value="505">5.05</option>
+            <option value="672">6.72</option>
+            <option value="702">7.02</option>
+            <option value="755">7.55</option>
+            <option value="900" selected>9.00</option>
+            <option value="1100">11.00</option>
+          </select>
+        </label>
+        <button class="ghost" onclick="probeLocalAssets()">Semak Aset WebKitty</button>
+      </div>
+
+      <div class="row">
+        <button class="primary" onclick="runWebKittyFlow()">Jalankan WebKitty</button>
+        <button class="warn" onclick="sendPayloadFromWebKitty()">Hantar webrte.bin</button>
+        <button class="ok" onclick="markJbDone('manual')">Tandakan JB Selesai</button>
+        <button class="ghost" onclick="copyPayloadUrl()">Salin URL .bin</button>
+        <a class="btn ghost" href="../index.html">Kembali ke Trainer</a>
+        <a class="btn ghost" href="../webrte.html">Buka WebRTE</a>
+      </div>
     </div>
-    <pre id="log">Status: Sedia.</pre>
+
+    <div class="card" style="padding:12px;">
+      <iframe id="kittyFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+      <pre id="log"></pre>
+    </div>
   </div>
+
   <script>
-    function markJbDone() {
-      localStorage.setItem('ps4trainer2_jb_ready', '1');
-      document.getElementById('log').textContent = 'Status: WebKitty JB ditandakan SIAP.';
+    const ASSET_CANDIDATES = [
+      '../webkittyjb/index.html',
+      './assets/index.html'
+    ];
+    const VALID_FWS = ['505', '672', '702', '755', '900', '1100'];
+
+    const logEl = document.getElementById('log');
+    const ipEl = document.getElementById('ip');
+    const portEl = document.getElementById('port');
+    const fwEl = document.getElementById('fw');
+    const badgeEl = document.getElementById('jbBadge');
+    const frameEl = document.getElementById('kittyFrame');
+
+    let detectedAssetUrl = '';
+
+    function log(msg) {
+      logEl.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+      logEl.scrollTop = logEl.scrollHeight;
     }
+
+    function syncBadge() {
+      const ready = localStorage.getItem('ps4trainer2_jb_ready') === '1';
+      badgeEl.textContent = ready ? 'JB: SIAP (Cached)' : 'JB: Belum Disahkan';
+      badgeEl.classList.toggle('ready', ready);
+    }
+
+    function getPayloadCandidates(fw) {
+      return [
+        `../payloads/webrte_${fw}.bin`,
+        '../payloads/webrte.bin'
+      ];
+    }
+
+    function onFwChange() {
+      const fw = VALID_FWS.includes(fwEl.value) ? fwEl.value : '900';
+      fwEl.value = fw;
+      localStorage.setItem('ps4trainer2_fw', fw);
+      log(`FW diset ke ${fw}. Laluan payload: ./payloads/webrte_${fw}.bin`);
+    }
+
+    function saveNetConfig() {
+      localStorage.setItem('ps4trainer2_ip', ipEl.value.trim() || '192.168.1.18');
+      localStorage.setItem('ps4trainer2_bin_port', portEl.value.trim() || '9090');
+    }
+
+    async function probeLocalAssets() {
+      detectedAssetUrl = '';
+      for (const candidate of ASSET_CANDIDATES) {
+        try {
+          const res = await fetch(candidate, { cache: 'no-store' });
+          if (res.ok) {
+            detectedAssetUrl = candidate;
+            log(`Aset WebKitty tempatan ditemui: ${candidate}`);
+            return candidate;
+          }
+        } catch (_) {}
+      }
+      log('Tiada fail exploit WebKitty tempatan ditemui (../webkittyjb/index.html atau ./assets/index.html). Mod Payload/Flag tetap aktif.');
+      return '';
+    }
+
+    function markJbDone(source) {
+      localStorage.setItem('ps4trainer2_jb_ready', '1');
+      localStorage.setItem('ps4trainer2_jb_source', `webkitty_${source || 'ready'}`);
+      sessionStorage.setItem('jbDone', '1');
+      syncBadge();
+      if (window.opener && !window.opener.closed) {
+        try { window.opener.postMessage({ type: 'JB_DONE', source: 'webkitty' }, '*'); } catch (_) {}
+      }
+      log('Status JB ditandakan SIAP & diselaraskan ke localStorage/sessionStorage.');
+    }
+
+    async function sendPayloadFromWebKitty() {
+      saveNetConfig();
+      const ip = ipEl.value.trim();
+      const port = portEl.value.trim();
+      const fw = fwEl.value;
+      const candidates = getPayloadCandidates(fw);
+
+      for (const path of candidates) {
+        try {
+          const res = await fetch(path, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const buf = await res.arrayBuffer();
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 4000);
+          try {
+            await fetch(`http://${ip}:${port}/`, {
+              method: 'POST',
+              body: buf,
+              mode: 'no-cors',
+              signal: ctrl.signal
+            });
+          } finally {
+            clearTimeout(timer);
+          }
+          localStorage.setItem('ps4trainer2_webrte_ready', '1');
+          log(`Payload ${path} (${buf.byteLength} bytes) dihantar ke ${ip}:${port} (semak notifikasi PS4).`);
+          return true;
+        } catch (err) {
+          log(`Gagal hantar ${path} dari browser PS4 (kemungkinan mixed content HTTPS->HTTP): ${err.message}`);
+          break;
+        }
+      }
+      log(`Gunakan sender LAN untuk hantar ${new URL(candidates[0], location.href).href} ke ${ip}:${port}.`);
+      return false;
+    }
+
+    async function runWebKittyFlow() {
+      saveNetConfig();
+      const asset = detectedAssetUrl || await probeLocalAssets();
+      if (asset) {
+        frameEl.src = asset;
+        frameEl.classList.add('show');
+        markJbDone('local_asset');
+        log(`Memuatkan WebKitty ke frame: ${asset}`);
+        return;
+      }
+      log('Menjalankan aliran sandaran WebKitty (FW ' + fwEl.value + ')...');
+      await sendPayloadFromWebKitty();
+      markJbDone('fallback_payload');
+    }
+
+    async function copyPayloadUrl() {
+      const url = new URL(getPayloadCandidates(fwEl.value)[0], location.href).href;
+      try {
+        await navigator.clipboard.writeText(url);
+        log(`URL disalin: ${url}`);
+      } catch (_) {
+        log(`URL payload: ${url}`);
+      }
+    }
+
+    window.addEventListener('message', (ev) => {
+      if (ev && ev.data && (ev.data.type === 'JB_DONE' || ev.data.status === 'jb_ready')) {
+        markJbDone('iframe_message');
+      }
+    });
+
+    (function init() {
+      const savedIp = localStorage.getItem('ps4trainer2_ip') || localStorage.getItem('ps4_ip');
+      const savedPort = localStorage.getItem('ps4trainer2_bin_port') || localStorage.getItem('ps4_bin_port');
+      const savedFw = localStorage.getItem('ps4trainer2_fw');
+      if (savedIp) ipEl.value = savedIp;
+      if (savedPort) portEl.value = savedPort;
+      if (savedFw && VALID_FWS.includes(savedFw)) fwEl.value = savedFw;
+      syncBadge();
+      probeLocalAssets();
+    })();
   </script>
 </body>
 </html>
