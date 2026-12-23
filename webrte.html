@@ -34,7 +34,7 @@
       </label>
     </div>
     <div class="row">
-      <button class="send" onclick="sendWebRte()">Hantar WebRTE.bin</button>
+      <button class="send" onclick="sendWebRte()">Hantar webrte.bin</button>
       <button onclick="ping771()">Ping Port 771</button>
       <a class="btn ghost" href="./index.html">Kembali ke Trainer</a>
     </div>
@@ -61,7 +61,7 @@
       const ip = document.getElementById('ip').value.trim();
       const port = document.getElementById('port').value.trim();
       const fw = fwSelect.value;
-      const binPath = `./payloads/WebRTE_${fw}.bin`;
+      const binPath = `./payloads/webrte_${fw}.bin`;
       try {
         const res = await fetch(binPath);
         if (!res.ok) throw new Error(`Fail ${binPath} tidak ditemui (${res.status})`);

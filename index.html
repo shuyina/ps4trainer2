@@ -86,7 +86,7 @@
 
   <script>
     const PSFREE_URL = 'https://kmeps4.github.io/PSFree/';
-    const PAYLOAD_900_PATH = './payloads/WebRTE_900.bin';
+    const PAYLOAD_900_PATH = './payloads/webrte_900.bin';
     const VALID_FWS = ['505', '672', '702', '755', '900', '1100'];
 
     let selectedFw = '900';
@@ -140,11 +140,11 @@
       if (!sent) {
         const a = document.createElement('a');
         a.href = PAYLOAD_900_PATH;
-        a.download = 'WebRTE_900.bin';
+        a.download = 'webrte_900.bin';
         document.body.appendChild(a);
         a.click();
         a.remove();
-        log('Fallback USB 9.00: muat turun WebRTE_900.bin dicetuskan.');
+        log('Fallback USB 9.00: muat turun webrte_900.bin dicetuskan.');
       }
     }
 
@@ -158,11 +158,11 @@
       if (!opts.silentBadge) {
         document.getElementById('statusBadge').textContent = `Siap (FW ${formatFwLabel(normalized)} • Tiada Lock)`;
       }
-      log(`Payload FW dipilih: ${normalized} (./payloads/WebRTE_${normalized}.bin)`);
+      log(`Payload FW dipilih: ${normalized} (./payloads/webrte_${normalized}.bin)`);
     }
 
     async function sendPayloadByFw(fw) {
-      const binPath = `./payloads/WebRTE_${fw}.bin`;
+      const binPath = `./payloads/webrte_${fw}.bin`;
       try {
         const { ip, port } = getTargetEndpoint();
         const res = await fetch(binPath);

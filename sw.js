@@ -6,7 +6,7 @@ const CORE_ASSETS = [
   './jb/psfree-lapse.html',
   './jb/webkitty.html',
   './cheats-local/sample_cheats.json',
-  './payloads/WebRTE_900.bin'
+  './payloads/webrte_900.bin'
 ];
 
 self.addEventListener('install', (event) => {
@@ -19,11 +19,12 @@ self.addEventListener('install', (event) => {
         } catch (_) {}
       }
       for (const p of [
-        './payloads/WebRTE_505.bin',
-        './payloads/WebRTE_672.bin',
-        './payloads/WebRTE_702.bin',
-        './payloads/WebRTE_755.bin',
-        './payloads/WebRTE_1100.bin'
+        './payloads/webrte.bin',
+        './payloads/webrte_505.bin',
+        './payloads/webrte_672.bin',
+        './payloads/webrte_702.bin',
+        './payloads/webrte_755.bin',
+        './payloads/webrte_1100.bin'
       ]) {
         try {
           const res = await fetch(p);
