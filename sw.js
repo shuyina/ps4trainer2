@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ps4trainer2-v2';
+const CACHE_NAME = 'ps4trainer2-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -55,11 +55,7 @@ self.addEventListener('fetch', (event) => {
       if (cached) return cached;
       return fetch(event.request)
         .then((res) => {
-          if (
-            res &&
-            res.ok &&
-            /\.(html|js|css|json|shn|mc4|bin|woff2?)$/i.test(url.pathname)
-          ) {
+          if (res && res.ok && /\.(html|js|css|json|shn|mc4|bin|woff2?)$/i.test(url.pathname)) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
           }

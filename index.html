@@ -3,38 +3,182 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>PS4Trainer2</title>
+  <title>PS4Trainer2 // Cyberpunk Neon</title>
   <style>
-    :root { --bg:#050b16; --panel:#0b172a; --line:#1e3a5f; --txt:#e2f1ff; --accent:#22d3ee; }
+    :root {
+      --bg:#040611;
+      --panel:#090e22;
+      --panel2:#0d1533;
+      --cyan:#00f5ff;
+      --pink:#ff2a85;
+      --green:#19ff9c;
+      --amber:#ffb800;
+      --purple:#b84dff;
+      --txt:#e8f7ff;
+      --muted:#7ea0c4;
+    }
     * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--txt); font-family:system-ui,sans-serif; padding:18px; }
-    .wrap { max-width:1240px; margin:0 auto; }
-    h1 { margin:0 0 14px; text-align:center; letter-spacing:1px; color:var(--accent); }
+    body {
+      margin:0;
+      color:var(--txt);
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      padding:18px;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(0,245,255,.16), transparent 36%),
+        radial-gradient(circle at 85% 10%, rgba(255,42,133,.16), transparent 38%),
+        linear-gradient(180deg, #040611 0%, #070b1d 100%);
+      min-height:100vh;
+    }
+    body::after {
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background:repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 3px);
+      z-index:0;
+    }
+    .wrap { position:relative; z-index:1; max-width:1260px; margin:0 auto; }
+    .hero {
+      text-align:center;
+      padding:14px 18px 18px;
+      margin-bottom:14px;
+      border-radius:14px;
+      background:linear-gradient(90deg, rgba(0,245,255,.08), rgba(184,77,255,.12), rgba(255,42,133,.08));
+      border:1px solid rgba(0,245,255,.45);
+      box-shadow:0 0 24px rgba(0,245,255,.14), inset 0 0 18px rgba(255,42,133,.08);
+    }
+    h1 {
+      margin:0;
+      font-size:clamp(26px,4vw,40px);
+      letter-spacing:3px;
+      text-transform:uppercase;
+      color:var(--cyan);
+      text-shadow:0 0 12px rgba(0,245,255,.75), 0 0 28px rgba(255,42,133,.45);
+    }
+    .sub { color:var(--muted); font-size:13px; margin-top:4px; letter-spacing:1px; }
+
     .big-actions { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:14px; }
-    .big-btn { padding:18px 12px; border-radius:12px; border:1px solid #38bdf8; background:#0d2542; color:#fff; font-size:16px; font-weight:800; cursor:pointer; }
-    .big-btn.jb { border-color:#22c55e; background:#0b2e1e; }
-    .big-btn.usb { border-color:#38bdf8; background:#0a2942; }
-    .big-btn.wk { border-color:#c084fc; background:#24113d; }
-    .big-btn.rte { border-color:#f59e0b; background:#332106; }
-    .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
+    .big-btn {
+      padding:19px 14px;
+      border-radius:12px;
+      border:1px solid var(--cyan);
+      background:var(--panel2);
+      color:#fff;
+      font-size:16px;
+      font-weight:800;
+      letter-spacing:.6px;
+      cursor:pointer;
+      transition:.15s transform,.15s box-shadow;
+    }
+    .big-btn:hover { transform:translateY(-2px); }
+    .big-btn.jb {
+      border-color:var(--green);
+      background:linear-gradient(135deg,#07281e,#0c3d2d);
+      box-shadow:0 0 16px rgba(25,255,156,.25);
+      color:#b8ffe0;
+    }
+    .big-btn.usb {
+      border-color:var(--cyan);
+      background:linear-gradient(135deg,#08223b,#0e385c);
+      box-shadow:0 0 16px rgba(0,245,255,.25);
+      color:#c9fcff;
+    }
+    .big-btn.wk {
+      border-color:var(--purple);
+      background:linear-gradient(135deg,#210c3b,#36125e);
+      box-shadow:0 0 16px rgba(184,77,255,.25);
+      color:#f2d8ff;
+    }
+    .big-btn.rte {
+      border-color:var(--pink);
+      background:linear-gradient(135deg,#33091f,#520d30);
+      box-shadow:0 0 16px rgba(255,42,133,.28);
+      color:#ffd0e5;
+    }
+
+    .panel {
+      background:rgba(9,14,34,.92);
+      border:1px solid rgba(0,245,255,.32);
+      border-radius:12px;
+      padding:14px;
+      margin-bottom:14px;
+      box-shadow:0 0 18px rgba(0,0,0,.45);
+    }
     .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    input, select, button { padding:9px 12px; border-radius:8px; border:1px solid #334155; background:#061020; color:#fff; }
-    button { cursor:pointer; font-weight:600; }
-    button.active-fw { border-color:#22c55e; background:#0b2e1e; color:#86efac; }
+    input, select, button {
+      padding:9px 12px;
+      border-radius:8px;
+      border:1px solid rgba(0,245,255,.35);
+      background:#050918;
+      color:#e8f7ff;
+    }
+    button { cursor:pointer; font-weight:700; }
+    button:hover { border-color:var(--pink); box-shadow:0 0 10px rgba(255,42,133,.3); }
+    button.active-fw {
+      border-color:var(--green);
+      background:#072a1f;
+      color:var(--green);
+      box-shadow:0 0 12px rgba(25,255,156,.35);
+    }
+
     .stats { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:14px; }
-    .stat { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; }
-    .stat .n { font-size:22px; font-weight:800; color:var(--accent); }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px; }
-    .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; }
-    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; background:#13315c; margin-right:6px; }
-    pre { background:#040913; padding:10px; border-radius:8px; color:#86efac; max-height:180px; overflow:auto; white-space:pre-wrap; }
+    .stat {
+      background:var(--panel);
+      border:1px solid rgba(184,77,255,.38);
+      border-radius:10px;
+      padding:12px;
+      box-shadow:inset 0 0 12px rgba(0,245,255,.06);
+    }
+    .stat .n {
+      font-size:24px;
+      font-weight:900;
+      color:var(--cyan);
+      text-shadow:0 0 10px rgba(0,245,255,.55);
+    }
+
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(265px,1fr)); gap:10px; }
+    .card {
+      background:var(--panel);
+      border:1px solid rgba(0,245,255,.28);
+      border-radius:10px;
+      padding:12px;
+    }
+    .badge {
+      display:inline-block;
+      padding:2px 8px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+      background:rgba(255,42,133,.16);
+      border:1px solid rgba(255,42,133,.5);
+      color:#ff9ac6;
+      margin-right:6px;
+    }
+    .badge.ok {
+      background:rgba(25,255,156,.14);
+      border-color:rgba(25,255,156,.55);
+      color:var(--green);
+    }
+    pre {
+      background:#030611;
+      border:1px solid rgba(0,245,255,.22);
+      padding:10px;
+      border-radius:8px;
+      color:var(--green);
+      max-height:190px;
+      overflow:auto;
+      white-space:pre-wrap;
+    }
     @media (max-width:960px) { .big-actions { grid-template-columns:1fr 1fr; } }
     @media (max-width:800px) { .stats { grid-template-columns:1fr 1fr; } }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>PS4 TRAINER 2</h1>
+    <div class="hero">
+      <h1>PS4 TRAINER 2</h1>
+      <div class="sub">CYBERPUNK NEON // OFFLINE CACHE • AUTO CUSA • NO JB LOCK</div>
+    </div>
 
     <div class="big-actions">
       <button class="big-btn jb" onclick="openPsfree()">JB (PSFree + Lapse)</button>
@@ -53,8 +197,9 @@
       <button id="fw-900" class="active-fw" onclick="setFw('900')">FW 9.00</button>
       <button id="fw-1100" onclick="setFw('1100')">FW 11.00</button>
       <button onclick="sendPayloadByFw(selectedFw)">Hantar Payload</button>
+      <a id="dlPayloadBtn" href="./payloads/webrte_900.bin" download="webrte_900.bin" style="padding:9px 12px;border-radius:8px;border:1px solid rgba(0,245,255,.35);background:#050918;color:#00f5ff;text-decoration:none;font-weight:700;">Muat Turun .bin</a>
       <button onclick="overrideReady()">Set JB/WebRTE Siap</button>
-      <span id="statusBadge" class="badge">Siap (FW 9.00 • Tiada Lock)</span>
+      <span id="statusBadge" class="badge ok">Siap (FW 9.00 • Tiada Lock)</span>
     </div>
 
     <div class="stats">
@@ -85,7 +230,7 @@
   </div>
 
   <script>
-    const PSFREE_URL = 'https://kmeps4.github.io/PSFree/';
+    const PSFREE_URL = 'https://kmeps4.github.io/PSFree/index.html';
     const PAYLOAD_900_PATH = './payloads/webrte_900.bin';
     const VALID_FWS = ['505', '672', '702', '755', '900', '1100'];
 
@@ -107,12 +252,8 @@
       const ip = document.getElementById('ps4Ip').value.trim();
       const portRaw = document.getElementById('ps4Port').value.trim();
       const port = Number(portRaw);
-      if (!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(ip)) {
-        throw new Error(`IP PS4 tidak sah: "${ip}"`);
-      }
-      if (!Number.isInteger(port) || port < 1 || port > 65535) {
-        throw new Error(`Port tidak sah: "${portRaw}"`);
-      }
+      if (!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(ip)) throw new Error(`IP PS4 tidak sah: "${ip}"`);
+      if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error(`Port tidak sah: "${portRaw}"`);
       return { ip, port };
     }
 
@@ -155,6 +296,11 @@
       document.querySelectorAll('[id^="fw-"]').forEach((btn) => btn.classList.remove('active-fw'));
       const activeBtn = document.getElementById(`fw-${normalized}`);
       if (activeBtn) activeBtn.classList.add('active-fw');
+      const dlBtn = document.getElementById('dlPayloadBtn');
+      if (dlBtn) {
+        dlBtn.href = `./payloads/webrte_${normalized}.bin`;
+        dlBtn.download = `webrte_${normalized}.bin`;
+      }
       if (!opts.silentBadge) {
         document.getElementById('statusBadge').textContent = `Siap (FW ${formatFwLabel(normalized)} • Tiada Lock)`;
       }
@@ -171,17 +317,12 @@
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 4000);
         try {
-          await fetch(`http://${ip}:${port}/`, {
-            method: 'POST',
-            body: buf,
-            mode: 'no-cors',
-            signal: ctrl.signal
-          });
+          await fetch(`http://${ip}:${port}/`, { method: 'POST', body: buf, mode: 'no-cors', signal: ctrl.signal });
         } finally {
           clearTimeout(timer);
         }
         localStorage.setItem('ps4trainer2_webrte_ready', '1');
-        log(`Payload ${binPath} (${buf.byteLength} bytes) dihantar ke ${ip}:${port} (no-cors: semak notif PS4).`);
+        log(`Payload ${binPath} (${buf.byteLength} bytes) dihantar ke ${ip}:${port} (no-cors).`);
         return true;
       } catch (e) {
         log(`Gagal hantar ${binPath}: ${e.message}`);
@@ -217,9 +358,9 @@
       const grid = document.getElementById('cards');
       grid.innerHTML = filtered.map((item) => `
         <div class="card">
-          <div><span class="badge">${item.cusa}</span><span class="badge">${item.format}</span><span class="badge">${item.version || 'ALL'}</span></div>
+          <div><span class="badge">${item.cusa}</span><span class="badge ok">${item.format}</span><span class="badge">${item.version || 'ALL'}</span></div>
           <h3 style="margin:8px 0 4px">${item.title}</h3>
-          <div style="font-size:13px;opacity:.85">${(item.mods || []).length} Mods</div>
+          <div style="font-size:13px;color:var(--muted)">${(item.mods || []).length} Mods</div>
           <button style="margin-top:8px" onclick="injectCheat('${item.cusa}','${item.title}')">Inject (Tanpa Lock)</button>
         </div>
       `).join('') || '<div class="card">Tiada entri sepadan.</div>';
